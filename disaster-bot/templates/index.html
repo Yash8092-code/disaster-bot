@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Disaster Safety Chatbot</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f2f2f2; }
+    #chatbox { width: 400px; margin: 50px auto; background: white; padding: 20px; border-radius: 10px; box-shadow: 0px 0px 10px #aaa; }
+    .message { margin: 10px 0; }
+    .user { text-align: right; color: blue; }
+    .bot { text-align: left; color: green; }
+    input { width: 80%; padding: 10px; }
+    button { padding: 10px; }
+  </style>
+</head>
+<body>
+  <div id="chatbox">
+    <div id="chatlog"></div>
+    <input id="userInput" type="text" placeholder="Type your message here..." />
+    <button onclick="sendMessage()">Send</button>
+  </div>
+
+  <script>
+    async function sendMessage() {
+      let input = document.getElementById("userInput");
+      let message = input.value;
+      if (!message) return;
+      
+      // Display user message
+      let chatLog = document.getElementById("chatlog");
+      chatLog.innerHTML += `<div class="message user"><b>You:</b> ${message}</div>`;
+      
+      // Send message to backend
+      let response = await fetch("/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: message })
+      });
+      let data = await response.json();
+      
+      // Show bot reply
+      chatLog.innerHTML += `<div class="message bot"><b>Bot:</b> ${data.reply}</div>`;
+      input.value = "";
+      chatLog.scrollTop = chatLog.scrollHeight; // auto scroll
+    }
+  </script>
+</body>
+</html>
